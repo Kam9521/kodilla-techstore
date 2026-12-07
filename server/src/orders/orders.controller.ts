@@ -1,4 +1,4 @@
-import { Body, Controller, Post, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 
@@ -7,15 +7,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  create(
-    @Body(
-      new ValidationPipe({
-        whitelist: true,
-        transform: true,
-      }),
-    )
-    data: CreateOrderDto,
-  ) {
+  create(@Body() data: CreateOrderDto) {
     return this.ordersService.create(data);
   }
 }
