@@ -159,6 +159,24 @@
   background: rgba(255, 80, 110, 0.1);
   color: #ffb6c5;
 }
+.checkout-input[aria-invalid="true"],
+.checkout-textarea[aria-invalid="true"] {
+  border-color: #ff6e8c;
+}
+
+.checkout-input[aria-invalid="true"]:focus,
+.checkout-textarea[aria-invalid="true"]:focus {
+  border-color: #ff6e8c;
+  box-shadow: 0 0 0 3px rgba(255, 110, 140, 0.15);
+}
+
+.checkout-field-error {
+  margin: 0;
+  color: #ffb6c5;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
 
 .checkout-summary-card {
   position: sticky;
