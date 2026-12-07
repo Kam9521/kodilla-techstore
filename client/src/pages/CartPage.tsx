@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import {
@@ -12,6 +13,62 @@ const formatPrice = (price: number) =>
     style: "currency",
     currency: "PLN",
   }).format(price);
+interface CartQuantityInputProps {
+  productId: string;
+  quantity: number;
+}
+
+function CartQuantityInput({ productId, quantity }: CartQuantityInputProps) {
+  const dispatch = useAppDispatch();
+  const [inputValue, setInputValue] = useState(String(quantity));
+
+  useEffect(() => {
+    setInputValue(String(quantity));
+  }, [quantity]);
+
+  const handleChange = (value: string) => {
+    if (value === "") {
+      setInputValue("");
+      return;
+    }
+
+    const parsedValue = Number(value);
+
+    if (!Number.isInteger(parsedValue)) {
+      return;
+    }
+
+    const validQuantity = Math.min(100, Math.max(1, parsedValue));
+
+    setInputValue(String(validQuantity));
+
+    dispatch(
+      updateQuantity({
+        productId,
+        quantity: validQuantity,
+      }),
+    );
+  };
+
+  const handleBlur = () => {
+    if (inputValue === "") {
+      setInputValue(String(quantity));
+    }
+  };
+
+  return (
+    <input
+      className="cart-quantity-input"
+      type="number"
+      min="1"
+      max="100"
+      step="1"
+      value={inputValue}
+      onChange={(event) => handleChange(event.target.value)}
+      onBlur={handleBlur}
+    />
+  );
+}
 
 export default function CartPage() {
   const dispatch = useAppDispatch();
@@ -86,24 +143,9 @@ export default function CartPage() {
                 <div className="cart-product-controls">
                   <label className="cart-field">
                     Ilość
-                    <input
-                      className="cart-quantity-input"
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={item.quantity}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-
-                        dispatch(
-                          updateQuantity({
-                            productId: item.product.id,
-                            quantity: Number.isFinite(value)
-                              ? Math.max(1, Math.floor(value))
-                              : 1,
-                          }),
-                        );
-                      }}
+                    <CartQuantityInput
+                      productId={item.product.id}
+                      quantity={item.quantity}
                     />
                   </label>
                 </div>

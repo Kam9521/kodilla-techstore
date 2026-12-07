@@ -16,7 +16,7 @@ function ProductDetailsContent() {
   const dispatch = useAppDispatch();
   const { items, loading, error } = useAppSelector((state) => state.products);
 
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState<number | "">(1);
   const [added, setAdded] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
@@ -63,6 +63,15 @@ function ProductDetailsContent() {
       : product.image;
 
   const handleAdd = () => {
+    if (
+      typeof quantity !== "number" ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 100
+    ) {
+      return;
+    }
+
     dispatch(addToCart({ product, quantity }));
     setAdded(true);
   };
@@ -116,13 +125,22 @@ function ProductDetailsContent() {
               <input
                 type="number"
                 min="1"
+                max="100"
                 step="1"
                 value={quantity}
                 onChange={(event) => {
-                  const value = Number(event.target.value);
-                  setQuantity(
-                    Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1,
-                  );
+                  const inputValue = event.target.value;
+
+                  if (inputValue === "") {
+                    setQuantity("");
+                  } else {
+                    const parsedValue = Number(inputValue);
+
+                    if (Number.isInteger(parsedValue)) {
+                      setQuantity(Math.min(100, Math.max(1, parsedValue)));
+                    }
+                  }
+
                   setAdded(false);
                 }}
               />

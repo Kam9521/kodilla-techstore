@@ -28,12 +28,16 @@ const cartSlice = createSlice({
         (item) => item.product.id === product.id,
       );
 
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return;
+      }
+
       if (existing) {
-        existing.quantity += quantity;
+        existing.quantity = Math.min(100, existing.quantity + quantity);
       } else {
         state.items.push({
           product,
-          quantity,
+          quantity: Math.min(100, quantity),
           note: "",
         });
       }
@@ -47,8 +51,12 @@ const cartSlice = createSlice({
         (item) => item.product.id === action.payload.productId,
       );
 
-      if (item && action.payload.quantity >= 1) {
-        item.quantity = action.payload.quantity;
+      if (
+        item &&
+        Number.isInteger(action.payload.quantity) &&
+        action.payload.quantity >= 1
+      ) {
+        item.quantity = Math.min(100, action.payload.quantity);
       }
     },
 
