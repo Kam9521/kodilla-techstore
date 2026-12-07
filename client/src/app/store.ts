@@ -84,11 +84,20 @@ export const store = configureStore({
 });
 
 // Automatically save cart changes to localStorage
-store.subscribe(() => {
-  try {
-    const cart = store.getState().cart.items;
+let previousCart = store.getState().cart.items;
 
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+// Save cart only when its state changes
+store.subscribe(() => {
+  const currentCart = store.getState().cart.items;
+
+  if (currentCart === previousCart) {
+    return;
+  }
+
+  previousCart = currentCart;
+
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(currentCart));
   } catch (error) {
     console.error("Failed to save cart:", error);
   }
