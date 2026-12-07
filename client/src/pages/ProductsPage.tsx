@@ -1,15 +1,10 @@
+import { formatPrice } from "../utils/formatPrice";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { fetchProducts } from "../features/products/productsSlice";
 import Reveal from "../components/Reveal";
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("pl-PL", {
-    style: "currency",
-    currency: "PLN",
-  }).format(price);
 
 export default function ProductsPage() {
   const dispatch = useAppDispatch();

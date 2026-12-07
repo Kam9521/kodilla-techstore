@@ -1,15 +1,10 @@
+import { formatPrice } from "../utils/formatPrice";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { clearCart } from "../features/cart/cartSlice";
 import { createOrder } from "../features/orders/ordersSlice";
 import "./CheckoutPage.css";
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("pl-PL", {
-    style: "currency",
-    currency: "PLN",
-  }).format(price);
 
 type CheckoutField = "customerName" | "email" | "phone" | "address";
 

@@ -1,15 +1,10 @@
+import { formatPrice } from "../utils/formatPrice";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { fetchProducts } from "../features/products/productsSlice";
 import { addToCart } from "../features/cart/cartSlice";
 import "./ProductDetailsPage.css";
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("pl-PL", {
-    style: "currency",
-    currency: "PLN",
-  }).format(price);
 
 function ProductDetailsContent() {
   const { id } = useParams();

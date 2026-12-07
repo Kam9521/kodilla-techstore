@@ -1,3 +1,4 @@
+import { formatPrice } from "../utils/formatPrice";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
@@ -8,11 +9,6 @@ import {
 } from "../features/cart/cartSlice";
 import "./CartPage.css";
 
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("pl-PL", {
-    style: "currency",
-    currency: "PLN",
-  }).format(price);
 interface CartQuantityInputProps {
   productId: string;
   quantity: number;
