@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { clearCart } from "../features/cart/cartSlice";
+import { createOrder } from "../features/orders/ordersSlice";
 import "./CheckoutPage.css";
 
 const formatPrice = (price: number) =>
@@ -89,10 +90,12 @@ function parseValidationErrors(messages: string[]) {
 
 export default function CheckoutPage() {
   const items = useAppSelector((state) => state.cart.items);
+  const orderStatus = useAppSelector((state) => state.orders.status);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const [sending, setSending] = useState(false);
+  const sending = orderStatus === "pending";
+
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
 
@@ -125,69 +128,58 @@ export default function CheckoutPage() {
 
     if (items.length === 0 || sending) return;
 
-    setSending(true);
     setError("");
     setFieldErrors({});
 
-    try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          items: items.map((item) => ({
-            productId: item.product.id,
-            quantity: item.quantity,
-            note: item.note,
-          })),
-        }),
-      });
+    const orderData = {
+      ...form,
+      items: items.map((item) => ({
+        productId: item.product.id,
+        quantity: item.quantity,
+        note: item.note,
+      })),
+    };
 
-      if (!response.ok) {
-        const errorData: unknown = await response.json().catch(() => null);
+    const result = await dispatch(createOrder(orderData));
 
-        if (
-          response.status === 400 &&
-          errorData &&
-          typeof errorData === "object" &&
-          "message" in errorData &&
-          Array.isArray(errorData.message)
-        ) {
-          const messages = errorData.message.filter(
-            (message): message is string => typeof message === "string",
-          );
-
-          const { fieldErrors: parsedErrors, generalErrors } =
-            parseValidationErrors(messages);
-
-          setFieldErrors(parsedErrors);
-
-          if (generalErrors.length > 0) {
-            throw new Error(generalErrors.join(" "));
-          }
-
-          if (Object.keys(parsedErrors).length > 0) {
-            return;
-          }
-        }
-
-        throw new Error(
-          response.status >= 500
-            ? "Wystąpił błąd serwera. Spróbuj ponownie później."
-            : "Nie udało się złożyć zamówienia.",
-        );
-      }
-
+    if (createOrder.fulfilled.match(result)) {
       dispatch(clearCart());
       navigate("/", { state: { orderSuccess: true } });
-    } catch (error) {
+      return;
+    }
+
+    if (createOrder.rejected.match(result)) {
+      const apiError = result.payload;
+
+      if (!apiError) {
+        setError("Wystąpił nieoczekiwany błąd podczas składania zamówienia.");
+        return;
+      }
+
+      if (apiError.status === 400) {
+        const { fieldErrors: parsedErrors, generalErrors } =
+          parseValidationErrors(apiError.messages);
+
+        setFieldErrors(parsedErrors);
+
+        if (generalErrors.length > 0) {
+          setError(generalErrors.join(" "));
+          return;
+        }
+
+        if (Object.keys(parsedErrors).length > 0) {
+          return;
+        }
+      }
+
       setError(
-        error instanceof Error
-          ? error.message
-          : "Wystąpił błąd podczas składania zamówienia. Spróbuj ponownie.",
+        apiError.status >= 500
+          ? "Wystąpił błąd serwera. Spróbuj ponownie później."
+          : apiError.status === 0
+            ? apiError.messages.join(" ") ||
+              "Nie udało się połączyć z serwerem."
+            : "Nie udało się złożyć zamówienia.",
       );
-    } finally {
-      setSending(false);
     }
   };
 

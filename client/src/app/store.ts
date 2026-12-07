@@ -1,3 +1,4 @@
+import ordersReducer from "../features/orders/ordersSlice";
 import { configureStore } from "@reduxjs/toolkit";
 import productsReducer from "../features/products/productsSlice";
 import cartReducer, { type CartItem } from "../features/cart/cartSlice";
@@ -31,6 +32,7 @@ export const store = configureStore({
   reducer: {
     products: productsReducer,
     cart: cartReducer,
+    orders: ordersReducer,
   },
   preloadedState: {
     cart: {
