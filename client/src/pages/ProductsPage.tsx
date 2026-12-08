@@ -1,6 +1,6 @@
 import { formatPrice } from "../utils/formatPrice";
-import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { fetchProducts } from "../features/products/productsSlice";
@@ -9,6 +9,18 @@ import Reveal from "../components/Reveal";
 export default function ProductsPage() {
   const dispatch = useAppDispatch();
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const [orderSuccess] = useState(() => location.state?.orderSuccess === true);
+
+  useEffect(() => {
+    if (orderSuccess) {
+      navigate(location.pathname + location.search, {
+        replace: true,
+        state: null,
+      });
+    }
+  }, [orderSuccess, navigate, location.pathname, location.search]);
 
   const { items, loading, error } = useAppSelector((state) => state.products);
 
@@ -53,7 +65,7 @@ export default function ProductsPage() {
       </section>
 
       <main id="produkty" className="store-main">
-        {location.state?.orderSuccess && (
+        {orderSuccess && (
           <div className="success-message" role="status">
             Dziękujemy! Zamówienie zostało złożone.
           </div>
