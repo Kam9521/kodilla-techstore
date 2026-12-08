@@ -56,15 +56,4 @@ export class OrdersService {
       },
     });
   }
-
-  async getAll() {
-    return this.prisma.order.findMany({
-      include: {
-        items: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
-  }
 }
