@@ -96,7 +96,7 @@ export default function ProductsPage() {
         {!loading && !error && (
           <div className="products-grid">
             {items.map((product, index) => (
-              <Reveal key={product.id} delay={Math.min(index * 0.1, 0.3)}>
+<div key={product.id}>
                 <motion.article
                   className="product-card"
                   whileHover={{ y: -10 }}
@@ -124,7 +124,7 @@ export default function ProductsPage() {
                     </Link>
                   </div>
                 </motion.article>
-              </Reveal>
+              </div>
             ))}
           </div>
         )}
