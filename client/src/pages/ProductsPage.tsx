@@ -95,8 +95,8 @@ export default function ProductsPage() {
 
         {!loading && !error && (
           <div className="products-grid">
-            {items.map((product, index) => (
-<div key={product.id}>
+            {items.map((product) => (
+              <div key={product.id}>
                 <motion.article
                   className="product-card"
                   whileHover={{ y: -10 }}
