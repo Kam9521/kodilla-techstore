@@ -11,7 +11,13 @@ cd ../server
 npm ci
 
 echo "Generating Prisma Client for PostgreSQL..."
-npx prisma generate --schema=prisma/schema.postgres.prisma
+npx prisma generate --schema=prisma-postgres/schema.prisma
+
+echo "Applying PostgreSQL migrations..."
+npx prisma migrate deploy --schema=prisma-postgres/schema.prisma
+
+echo "Seeding products..."
+npx prisma db seed --schema=prisma-postgres/schema.prisma
 
 echo "Building NestJS..."
 npm run build
