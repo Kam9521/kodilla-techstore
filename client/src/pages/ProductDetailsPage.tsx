@@ -2,28 +2,30 @@ import { formatPrice } from "../utils/formatPrice";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
-import { fetchProducts } from "../features/products/productsSlice";
+import { fetchProductById } from "../features/products/productsSlice";
 import { addToCart } from "../features/cart/cartSlice";
 import "./ProductDetailsPage.css";
 
 function ProductDetailsContent() {
   const { id } = useParams();
   const dispatch = useAppDispatch();
-  const { items, loading, error } = useAppSelector((state) => state.products);
+
+  const { selectedProduct, selectedProductLoading, selectedProductError } =
+    useAppSelector((state) => state.products);
 
   const [quantity, setQuantity] = useState<number | "">(1);
   const [added, setAdded] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (items.length === 0 && !loading && !error) {
-      dispatch(fetchProducts());
+    if (id) {
+      dispatch(fetchProductById(id));
     }
-  }, [dispatch, items.length, loading, error]);
+  }, [dispatch, id]);
 
-  const product = items.find((item) => item.id === id);
+  const product = selectedProduct?.id === id ? selectedProduct : null;
 
-  if (loading && items.length === 0) {
+  if (selectedProductLoading || (id && !product && !selectedProductError)) {
     return (
       <main className="product-details-page">
         <p>Ładowanie produktu...</p>
@@ -31,10 +33,10 @@ function ProductDetailsContent() {
     );
   }
 
-  if (error && !product) {
+  if (selectedProductError && !product) {
     return (
       <main className="product-details-page">
-        <p role="alert">{error}</p>
+        <p role="alert">{selectedProductError}</p>
       </main>
     );
   }
