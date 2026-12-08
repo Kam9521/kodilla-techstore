@@ -1,165 +1,196 @@
-TechStore — Full Stack E-commerce Application
+﻿# TechStore — Full Stack E-commerce Application
 
-TechStore is a full-stack e-commerce application developed as a final project for the Kodilla Full Stack Developer Bootcamp.
+TechStore is a full-stack e-commerce application developed as a final project for the **Kodilla Full Stack Developer Bootcamp**.
 
-The application allows customers to browse products, manage their shopping cart, and place orders through an online checkout.
+The application allows customers to browse gaming products, view product details, manage their shopping cart, and place orders through an online checkout.
 
-Live Demo
+## Live Demo
 
-Live application: https://kodilla-techstore.onrender.com
+[View TechStore](https://kodilla-techstore.onrender.com/)
 
-Technologies
+The application is deployed on Render. The initial request may take longer if the service has been inactive.
 
-Frontend
+## Technologies
 
-React
+### Frontend
+- React
+- TypeScript
+- Redux Toolkit
+- Vite
+- CSS
+- Local Storage
 
-TypeScript
+### Backend
+- Node.js
+- NestJS
+- TypeScript
+- Prisma ORM
+- REST API
+- Class Validator
 
-Redux Toolkit
+### Database
+- MySQL — local development
+- PostgreSQL — production
 
-Vite
+### Deployment
+- Render
+- GitHub
 
-CSS
+## Features
 
-Local Storage
+- Product listing with images, descriptions, and prices
+- Individual product pages using dedicated API endpoints
+- Product image gallery
+- Shopping cart management
+- Adding and removing products
+- Updating product quantities
+- Cart persistence using Local Storage
+- Cart data validation
+- Checkout form with input validation
+- Order creation through the backend API
+- Order and order item storage in the database
+- Responsive user interface
+- Asynchronous API requests using Redux Toolkit
 
-Backend
+## Project Structure
 
-Node.js
-
-NestJS
-
-TypeScript
-
-Prisma ORM
-
-REST API
-
-Database
-
-MySQL (local development)
-
-PostgreSQL (production)
-
-Deployment
-
-Render
-
-GitHub
-
-Features
-
-Product listing with images, descriptions, and prices
-
-Product details
-
-Shopping cart management
-
-Adding and removing products from the cart
-
-Updating product quantities
-
-Cart persistence using Local Storage
-
-Checkout form with input validation
-
-Order creation through the backend API
-
-Order and order item storage in the database
-
-Responsive user interface
-
-Project Structure
-
+```text
 kodilla-techstore/
-├── client/ # React frontend
-├── server/ # NestJS backend
-├── build.sh # Render build script
-└── README.md # Project documentation
+├── client/       # React frontend
+├── server/       # NestJS backend
+├── build.sh      # Render build script
+└── README.md     # Project documentation
+```
 
-API Endpoints
+## API Endpoints
 
-Method
-
-Endpoint
-
-Description
-
-GET
-
-/api/products
-
-Retrieve all products
-
-GET
-
-/api/products/:id
-
-Retrieve product details
-
-POST
-
-/api/orders
-
-Create a new order
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/products` | Retrieve all products |
+| GET | `/api/products/:id` | Retrieve a product by ID |
+| POST | `/api/orders` | Create a new order |
 
 Customer orders are not publicly accessible through a GET endpoint.
 
-Local Development
+## Local Development
 
-Requirements
+### Requirements
 
-Node.js
+- Node.js and npm
+- MySQL
+- A local database configured for the application
 
-npm
+### Backend Setup
 
-MySQL
+1. Navigate to the backend directory:
 
-Backend
+   ```bash
+   cd server
+   ```
 
-Navigate to the server directory.
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Configure the `DATABASE_URL` environment variable in `server/.env`.
+
+   Example for local MySQL:
+
+   ```env
+   DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/techstore"
+   ```
+
+   Replace the example credentials with your local database configuration.
+
+4. Generate the Prisma Client:
+
+   ```bash
+   npx prisma generate
+   ```
+
+5. Apply existing database migrations:
+
+   ```bash
+   npx prisma migrate deploy
+   ```
+
+6. Optionally populate the database with sample products:
+
+   ```bash
+   npx prisma db seed
+   ```
+
+7. Start the development server:
+
+   ```bash
+   npm run start:dev
+   ```
+
+### Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
+cd client
+```
 
 Install dependencies:
 
+```bash
 npm install
+```
 
-Configure the DATABASE_URL environment variable in server/.env.
+Start the Vite development server:
 
-Generate Prisma Client:
-
-npx prisma generate
-
-Prepare the local database using the Prisma schema.
-
-Start the backend:
-
-npm run start:dev
-
-Frontend
-
-Navigate to the client directory.
-
-Install dependencies:
-
-npm install
-
-Start the development server:
-
+```bash
 npm run dev
+```
 
-Deployment
+Open the local address displayed by Vite, typically:
 
-The production application is deployed on Render.
+http://localhost:5173
 
-The React frontend is built with Vite and served by the NestJS backend. The production database uses PostgreSQL and Prisma ORM.
+## Production Build
 
-The deployment process is configured through the root build.sh script.
+To build the frontend:
 
-Author
+```bash
+cd client
+npm run build
+```
+
+To build the backend:
+
+```bash
+cd server
+npm run build
+```
+
+## Deployment
+
+The production application is deployed on **Render**.
+
+The frontend is built with Vite and served by the NestJS backend. The production environment uses PostgreSQL with Prisma ORM.
+
+The deployment build process is configured through the root `build.sh` script.
+
+Database schema management and production deployment configuration are maintained separately from the local MySQL setup.
+
+## Security and Validation
+
+- Backend request validation using DTOs and `ValidationPipe`
+- Input validation in the checkout form
+- Product quantity restrictions
+- Validation of cart data loaded from Local Storage
+- No public endpoint for retrieving customer orders
+
+## Author
 
 Developed as part of the Kodilla Full Stack Developer Bootcamp.
 
-Repository
+## Repository
 
-https://github.com/Kam9521/kodilla-techstore
+[GitHub — TechStore](https://github.com/Kam9521/kodilla-techstore)
+
