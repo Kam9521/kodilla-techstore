@@ -4,9 +4,11 @@ import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import {
   removeFromCart,
+  syncCartProducts,
   updateNote,
   updateQuantity,
 } from "../features/cart/cartSlice";
+import { fetchProducts } from "../features/products/productsSlice";
 import "./CartPage.css";
 
 interface CartQuantityInputProps {
@@ -70,12 +72,51 @@ export default function CartPage() {
   const dispatch = useAppDispatch();
   const items = useAppSelector((state) => state.cart.items);
 
+  const [syncStatus, setSyncStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+
+  const [availableProductIds, setAvailableProductIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+
+    const synchronizeCart = async () => {
+      try {
+        const products = await dispatch(fetchProducts()).unwrap();
+
+        if (active) {
+          dispatch(syncCartProducts(products));
+          setAvailableProductIds(products.map((product) => product.id));
+          setSyncStatus("ready");
+        }
+      } catch {
+        if (active) {
+          setSyncStatus("error");
+        }
+      }
+    };
+
+    void synchronizeCart();
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
+
   const total = items.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0,
   );
 
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  const unavailableItems =
+    syncStatus === "ready"
+      ? items.filter((item) => !availableProductIds.includes(item.product.id))
+      : [];
+
+  const canCheckout = syncStatus === "ready" && unavailableItems.length === 0;
 
   if (items.length === 0) {
     return (
@@ -201,9 +242,29 @@ export default function CartPage() {
             <strong>{formatPrice(total)}</strong>
           </div>
 
-          <Link className="cart-checkout-button" to="/checkout">
-            Przejdź do zamówienia →
-          </Link>
+          {syncStatus === "loading" && (
+            <p role="status">Sprawdzanie aktualnych cen produktów...</p>
+          )}
+
+          {syncStatus === "error" && (
+            <p role="alert" className="error-message">
+              Nie udało się sprawdzić aktualnych cen. Odśwież stronę, aby
+              spróbować ponownie.
+            </p>
+          )}
+
+          {unavailableItems.length > 0 && (
+            <p role="alert" className="error-message">
+              Niektóre produkty nie są już dostępne. Usuń je z koszyka, aby
+              kontynuować zamówienie.
+            </p>
+          )}
+
+          {canCheckout && (
+            <Link className="cart-checkout-button" to="/checkout">
+              Przejdź do zamówienia →
+            </Link>
+          )}
         </aside>
       </div>
     </main>

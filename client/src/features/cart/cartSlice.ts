@@ -72,7 +72,19 @@ const cartSlice = createSlice({
         item.note = action.payload.note;
       }
     },
+    syncCartProducts: (state, action: PayloadAction<Product[]>) => {
+      const productsById = new Map(
+        action.payload.map((product) => [product.id, product]),
+      );
 
+      state.items.forEach((item) => {
+        const currentProduct = productsById.get(item.product.id);
+
+        if (currentProduct) {
+          item.product = currentProduct;
+        }
+      });
+    },
     removeFromCart: (state, action: PayloadAction<string>) => {
       state.items = state.items.filter(
         (item) => item.product.id !== action.payload,
@@ -89,6 +101,7 @@ export const {
   addToCart,
   updateQuantity,
   updateNote,
+  syncCartProducts,
   removeFromCart,
   clearCart,
 } = cartSlice.actions;

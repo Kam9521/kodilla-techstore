@@ -1,10 +1,12 @@
 import { formatPrice } from "../utils/formatPrice";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
-import { clearCart } from "../features/cart/cartSlice";
+import { clearCart, syncCartProducts } from "../features/cart/cartSlice";
+import { fetchProducts } from "../features/products/productsSlice";
 import { createOrder } from "../features/orders/ordersSlice";
 import "./CheckoutPage.css";
+import { store } from "../app/store";
 
 type CheckoutField = "customerName" | "email" | "phone" | "address";
 
@@ -94,6 +96,48 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
 
+  const [syncStatus, setSyncStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+
+  const [unavailableProductIds, setUnavailableProductIds] = useState<string[]>(
+    [],
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    const synchronizeCheckout = async () => {
+      try {
+        const products = await dispatch(fetchProducts()).unwrap();
+
+        if (!active) return;
+
+        const currentItems = store.getState().cart.items;
+        const availableIds = new Set(products.map((product) => product.id));
+
+        setUnavailableProductIds(
+          currentItems
+            .map((item) => item.product.id)
+            .filter((id) => !availableIds.has(id)),
+        );
+
+        dispatch(syncCartProducts(products));
+        setSyncStatus("ready");
+      } catch {
+        if (active) {
+          setSyncStatus("error");
+        }
+      }
+    };
+
+    void synchronizeCheckout();
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
+
   const [form, setForm] = useState({
     customerName: "",
     email: "",
@@ -121,7 +165,14 @@ export default function CheckoutPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (items.length === 0 || sending) return;
+    if (
+      items.length === 0 ||
+      sending ||
+      syncStatus !== "ready" ||
+      unavailableProductIds.length > 0
+    ) {
+      return;
+    }
 
     setError("");
     setFieldErrors({});
@@ -334,11 +385,32 @@ export default function CheckoutPage() {
                 {error}
               </p>
             )}
+            {syncStatus === "loading" && (
+              <p role="status">Sprawdzanie aktualnych cen produktów...</p>
+            )}
+
+            {syncStatus === "error" && (
+              <p role="alert" className="checkout-error">
+                Nie udało się sprawdzić aktualnych cen. Odśwież stronę, aby
+                spróbować ponownie.
+              </p>
+            )}
+
+            {unavailableProductIds.length > 0 && (
+              <p role="alert" className="checkout-error">
+                Niektóre produkty nie są już dostępne. Wróć do koszyka i usuń je
+                przed złożeniem zamówienia.
+              </p>
+            )}
 
             <button
               className="checkout-submit-button"
               type="submit"
-              disabled={sending}
+              disabled={
+                sending ||
+                syncStatus !== "ready" ||
+                unavailableProductIds.length > 0
+              }
             >
               {sending
                 ? "Wysyłanie zamówienia..."
