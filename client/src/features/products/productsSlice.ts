@@ -40,6 +40,13 @@ export const fetchProducts = createAsyncThunk(
 
     return (await response.json()) as Product[];
   },
+  {
+    condition: (_, { getState }) => {
+      const state = getState() as { products: ProductsState };
+
+      return !state.products.loading;
+    },
+  },
 );
 
 export const fetchProductById = createAsyncThunk(
