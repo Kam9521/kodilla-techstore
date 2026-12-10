@@ -11,7 +11,7 @@ model Product {
   id          String      @id @default(uuid())
   name        String
   description String      @db.Text
-  price       Float
+  price Decimal @db.Decimal(10, 2)
   image       String
   images      Json
   createdAt   DateTime    @default(now())
@@ -25,7 +25,7 @@ model Order {
   email        String
   phone        String
   address      String
-  totalPrice   Float
+  totalPrice Decimal @db.Decimal(10, 2)
   createdAt    DateTime    @default(now())
   items        OrderItem[]
 }
@@ -35,7 +35,7 @@ model OrderItem {
   orderId   String
   productId String
   quantity  Int
-  price     Float
+  price Decimal @db.Decimal(10, 2)
   note      String? @db.Text
 
   order     Order   @relation(fields: [orderId], references: [id])

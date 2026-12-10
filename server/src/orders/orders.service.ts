@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 
@@ -34,11 +35,10 @@ export class OrdersService {
       };
     });
 
-    const totalPrice =
-      Math.round(
-        orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0) *
-          100,
-      ) / 100;
+    const totalPrice = orderItems.reduce(
+      (sum, item) => sum.plus(item.price.mul(item.quantity)),
+      new Prisma.Decimal(0),
+    );
 
     return this.prisma.order.create({
       data: {

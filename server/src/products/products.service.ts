@@ -6,11 +6,16 @@ export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getAll() {
-    return this.prisma.product.findMany({
+    const products = await this.prisma.product.findMany({
       orderBy: {
         createdAt: 'desc',
       },
     });
+
+    return products.map((product) => ({
+      ...product,
+      price: product.price.toNumber(),
+    }));
   }
 
   async getById(id: string) {
@@ -22,6 +27,9 @@ export class ProductsService {
       throw new NotFoundException('Product not found');
     }
 
-    return product;
+    return {
+      ...product,
+      price: product.price.toNumber(),
+    };
   }
 }
